@@ -7,6 +7,10 @@
         "pagination": {
             "class": "Acidtumbleweed\\PhpxeBulma\\Pagination",
             "template": "components/pagination.html"
+        },
+        "select": {
+            "class": "Acidtumbleweed\\PhpxeBulma\\Select",
+            "template": "components/select.html"
         }
     },
     "runtime": {

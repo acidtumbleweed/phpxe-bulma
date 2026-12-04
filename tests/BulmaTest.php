@@ -77,6 +77,17 @@ final class BulmaTest extends TestCase
         $this->assertStringContainsString('<a class="navbar-item" href="/a">A</a><a class="navbar-item is-active" href="/b">B</a>', preg_replace('/>\s+</', '><', $html));
     }
 
+    public function testSelectedPicksAnOptionWithoutMarkingTheWrapper(): void
+    {
+        $html = self::Render('<bulma-select name="n" options="{o}" selected="b" color="info" rounded />',
+            ['o' => [['value' => 'a', 'text' => 'A'], ['value' => 'b', 'text' => 'B']]]);
+        $this->assertStringContainsString('<div class="select is-info is-rounded">', $html);
+        $this->assertStringNotContainsString('is-selected', $html);
+        $this->assertStringContainsString('<option value="b" selected>B</option>', $html);
+        $this->assertStringContainsString('<option value="a">A</option>', $html);
+        $this->assertStringContainsString('<select name="n">', $html);
+    }
+
     public function testThePrefixCanBeChanged(): void
     {
         $this->assertSame('<span class="tag is-info">t</span>', self::Render('<b-tag color="info">t</b-tag>', [], self::Compiler('b-')));

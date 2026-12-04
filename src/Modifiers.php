@@ -27,6 +27,12 @@ class Modifiers extends Component implements IConsumesAttributes
         'fullheight', 'halfheight', 'spaced', 'transparent', 'fixed-top', 'small', 'medium', 'large',
     ];
 
+    /**
+     * Flags a component uses for something else (still consumed, so {...rest} doesn't repeat them, but never turned
+     * into is-<name>): <bulma-select selected="b"> picks an option, it doesn't select the wrapper.
+     */
+    protected const NOT_FLAGS = [];
+
     public static function ConsumedAttributes(): array
     {
         return [...self::VALUES, ...self::FLAGS];
@@ -41,7 +47,7 @@ class Modifiers extends Component implements IConsumesAttributes
             if ($value !== null && (string)$value !== '')
                 $classes[] = 'is-' . $value;
         }
-        foreach (self::FLAGS as $name)
+        foreach (array_diff(self::FLAGS, static::NOT_FLAGS) as $name)
             if ($attributes->GetAttribute($ctx, $name)?->IsTruthy())
                 $classes[] = 'is-' . $name;
 
