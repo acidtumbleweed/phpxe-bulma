@@ -55,6 +55,27 @@ final class BulmaTest extends TestCase
         $this->assertSame('<a class="button is-link is-outlined" href="/x">Go</a>', self::Render('<bulma-button href="/x" color="link" outlined>Go</bulma-button>'));
     }
 
+    /** class="..." joins the component's own classes (it used to land in a second class attribute, which browsers ignore). */
+    public function testClassJoinsTheComponentsClasses(): void
+    {
+        $this->assertSame('<div class="box mt-4" id="x">hi</div>', self::Render('<bulma-box class="mt-4" id="x">hi</bulma-box>'));
+        $this->assertSame('<div class="box">hi</div>', self::Render('<bulma-box>hi</bulma-box>'));
+        $this->assertSame('<button class="button is-primary wide">Go</button>', self::Render('<bulma-button color="primary" class="wide">Go</bulma-button>'));
+
+        // What each component needs to draw at all.
+        $needs = ['breadcrumb' => 'items="{none}"', 'level' => 'items="{none}"', 'navbar' => 'items="{none}" brand="B"', 'tabs' => 'items="{none}"',
+            'menu' => 'sections="{none}"', 'select' => 'options="{none}"', 'table' => 'rows="{none}" head="{none}"', 'pagination' => 'current="1" total="3" url="/p/%d"', 'image' => 'src="/a.png"', 'progress' => 'value="1" max="2"'];
+        foreach (glob(self::PLUGIN . '/components/*.html') as $file)
+        {
+            $name = basename($file, '.html');
+            if ($name === 'stylesheet')
+                continue;
+            $html = self::Render("<bulma-$name class=\"xp-test\" " . ($needs[$name] ?? '') . ">x</bulma-$name>", ['none' => []]);
+            $this->assertStringContainsString('xp-test', $html, $name);
+            $this->assertDoesNotMatchRegularExpression('/<[^>]*\\sclass="[^"]*"[^>]*\\sclass="/', $html, "$name has two class attributes: $html");
+        }
+    }
+
     public function testValuesAreEscaped(): void
     {
         $html = self::Render('<bulma-title size="3">{t}</bulma-title>', ['t' => '<script>x</script>']);

@@ -59,6 +59,8 @@ Every component accepts Bulma's modifiers as attributes and turns them into `is-
   `centered`, `multiline` and more (see `src/Modifiers.php`)
 
 Any other attribute is passed through to the element (`type`, `id`, `data-*`, `aria-*`, …). Values are escaped.
+`class="mt-4"` joins the component's own classes: `<bulma-box class="mt-4">` gives `<div class="box mt-4">`
+(this needs phpxe from December 2026 on; older versions wrote a second `class` attribute that browsers ignore).
 
 ## Components
 
